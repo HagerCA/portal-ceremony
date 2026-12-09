@@ -23,7 +23,7 @@
   --size:24px;
 }
 *{box-sizing:border-box}
-html{font-size:var(--size);scroll-behavior:smooth;scroll-padding-top:3.4rem}
+html{font-size:var(--size);scroll-behavior:smooth;scroll-padding-top:6rem}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:var(--gold)}
 button{font:inherit;color:inherit}
@@ -42,7 +42,8 @@ h1 em{color:var(--gold)}
 header .sub{max-width:28em;margin:.8rem auto 0;color:var(--soft);font-size:.7rem}
 
 /* ---------- control bar ---------- */
-.bar{position:sticky;top:0;z-index:10;background:rgba(30,16,36,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--faint);
+.top{position:sticky;top:0;z-index:10;background:rgba(30,16,36,.97);backdrop-filter:blur(6px);border-bottom:1px solid var(--faint)}
+.bar{
   display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;justify-content:center;padding:.45rem .8rem;
   font-family:var(--head);font-size:.44rem;letter-spacing:.14em;text-transform:uppercase}
 .seg{display:inline-flex;border:1px solid var(--gold-dim);border-radius:999px;overflow:hidden}
@@ -52,15 +53,21 @@ header .sub{max-width:28em;margin:.8rem auto 0;color:var(--soft);font-size:.7rem
 .tools button{cursor:pointer;border:1px solid rgba(237,230,218,.3);background:transparent;border-radius:999px;padding:.3em .8em;letter-spacing:.12em;text-transform:uppercase}
 .tools button:hover{border-color:var(--gold);color:var(--gold)}
 
-/* ---------- stage map ---------- */
-.map{max-width:36rem;margin:1.2rem auto 0;padding:0 1.2rem}
-.map ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center}
-.map li a{display:inline-flex;align-items:center;gap:.4em;text-decoration:none;font-family:var(--head);font-size:.46rem;letter-spacing:.08em;
+/* ---------- stage map: pinned under the bar, one row, like a frozen header ---------- */
+.map{border-top:1px solid var(--faint)}
+.map ol{list-style:none;margin:0 auto;padding:.4rem .8rem;display:flex;flex-wrap:nowrap;gap:.35rem;align-items:center;
+  overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--gold-dim) transparent;max-width:100%;width:max-content}
+.map li{flex:0 0 auto}
+.map li a{display:inline-flex;align-items:center;gap:.4em;text-decoration:none;font-family:var(--head);font-size:.44rem;letter-spacing:.08em;white-space:nowrap;
   padding:.3em .75em;border-radius:999px;border:1px solid var(--faint);color:var(--soft)}
+.map li a:hover{border-color:var(--gold);color:var(--gold)}
 .map li a b{color:var(--gold);font-weight:600}
 .map li.done a{border-color:var(--gold-dim);color:var(--gold);background:rgba(217,174,94,.08)}
 .map li.done a b::after{content:" \2713"}
-.map .phase{width:100%;text-align:center;font-family:var(--head);font-size:.4rem;letter-spacing:.3em;text-transform:uppercase;color:var(--wine);margin:.5rem 0 .1rem}
+.map li.here a{background:var(--gold);border-color:var(--gold);color:var(--crown)}
+.map li.here a b{color:var(--crown)}
+.map .phase{font-family:var(--head);font-size:.36rem;letter-spacing:.26em;text-transform:uppercase;color:var(--wine);padding:0 .15rem 0 .5rem}
+.map .phase:first-child{padding-left:0}
 
 main{max-width:36rem;margin:0 auto;padding:.4rem 1.2rem 3rem}
 
@@ -113,6 +120,7 @@ p{margin:0 0 .6rem}
 .sug::before{content:"suggested";position:absolute;top:-.62em;right:.8rem;background:var(--panel);padding:0 .45em;
   font-family:var(--head);font-size:.36rem;letter-spacing:.2em;text-transform:uppercase;color:var(--wine)}
 .gold-tone .sug::before{background:#24122C}
+.sug.sage::before{content:"SAGE's adds \00b7  keep or cut"}
 .close-tone .sug::before{background:#2B1636}
 
 /* checklist */
@@ -202,7 +210,7 @@ footer img{width:150px;opacity:.8;display:block;margin:0 auto .8rem}
   .stage-head img{display:none}
 }
 @media (prefers-reduced-motion:reduce){.portal span{animation:none;opacity:.5}}
-@media print{.bar,.done-btn,.chat button,.wiz-tools,.ack-all{display:none}.stage.collapsed .stage-body{display:block}details.ack > div{display:block}}
+@media print{.top,.done-btn,.chat button,.wiz-tools,.ack-all{display:none}.stage.collapsed .stage-body{display:block}details.ack > div{display:block}}
 </style>
 </head>
 <body class="mode-group">
@@ -214,6 +222,7 @@ footer img{width:150px;opacity:.8;display:block;margin:0 auto .8rem}
   <p class="sub">The walkthrough, start to finish. Pick Group or One-on-one up top and only that call's steps show. Tap Done as you go and each step folds away.</p>
 </header>
 
+<div class="top">
 <div class="bar">
   <span class="seg" role="group" aria-label="Which call">
     <button type="button" data-mode="group" aria-pressed="true">Group</button>
@@ -225,8 +234,8 @@ footer img{width:150px;opacity:.8;display:block;margin:0 auto .8rem}
     <button type="button" id="reset" title="Unfold every step and clear the ticks">New call</button>
   </span>
 </div>
-
 <nav class="map" aria-label="Steps"><ol id="map"></ol></nav>
+</div>
 
 <main>
 
@@ -244,31 +253,25 @@ footer img{width:150px;opacity:.8;display:block;margin:0 auto .8rem}
 
       <span class="point">Early · the teacher's pets</span>
       <div class="zings">
-        <label class="zing"><input type="checkbox"><span>"Oh, look at the early birds. The teacher's pets. Somebody brought an apple, I can feel it through the screen."</span></label>
-        <label class="zing"><input type="checkbox"><span>"If you got here early, the guides already gave you a gold star. It's on your third eye. Don't touch it, it's still drying."</span></label>
-        <label class="zing"><input type="checkbox"><span>"You're the people who get to the airport three hours early for a domestic flight. I love you. I'm also a little scared of you."</span></label>
-        <label class="zing"><input type="checkbox"><span>"Ram Dass said be here now. You heard 'be here ten minutes ago.' Overachievers. Gorgeous, gorgeous overachievers."</span></label>
-        <label class="zing"><input type="checkbox"><span>"Early crew, you get first pick of the good energy. Front-row seats, in a Zoom that has no front row."</span></label>
+        <label class="zing"><input type="checkbox"><span>"Oh, look at the early birds. You've been sitting in an empty Zoom, staring at your own face, for ten minutes. That's not punctuality. That's an attachment style. Welcome. You're my favorites. Don't tell the others."</span></label>
+        <label class="zing"><input type="checkbox"><span>"You're the people who get to the airport four hours early and then glare at everybody sprinting to the gate. You have never once enjoyed a vacation. I love you. Unclench. The portal cannot open around a jaw like that."</span></label>
+        <label class="zing"><input type="checkbox"><span>"Some of you got here early because your soul knew today was the day. The rest of you got here early because you'd rather die than walk into a room late. Same people. Both welcome. Gold star on the third eye. Don't touch it, it's still drying."</span></label>
       </div>
 
 
-      <span class="point">Right on time · too cool for school</span>
+      <span class="point">New or right on time · too cool for school</span>
       <div class="zings">
-        <label class="zing"><input type="checkbox"><span>"Right on time. Too cool for school. Sunglasses on indoors, sliding in like the soundtrack started just for you."</span></label>
-        <label class="zing"><input type="checkbox"><span>"A wizard is never late, nor is he early. He arrives precisely when he means to. Look at all you little Gandalfs."</span></label>
-        <label class="zing"><input type="checkbox"><span>"Not early, not late. Perfectly balanced, as all things should be. Thanos is proud of you. Please don't snap anything."</span></label>
-        <label class="zing"><input type="checkbox"><span>"You walked in right as the playlist got good. I see you. So cool. Way too cool for this school."</span></label>
-        <label class="zing"><input type="checkbox"><span>"On the dot. The Middle Way. The Buddha is nodding at you right now, very calmly, from his lotus."</span></label>
+        <label class="zing"><input type="checkbox"><span>"Right on time. Sunglasses on indoors, sliding in like the soundtrack started just for you. Too cool for school, at a school whose entire curriculum is crying in front of strangers. Take the glasses off. You're going to need to wipe something."</span></label>
+        <label class="zing"><input type="checkbox"><span>"First time? Hi. In the next ninety minutes you're going to watch a grown man pray out loud to his invisible friends on a video call. You're not in the wrong Zoom. You're in exactly the right one. Your algorithm, however, will never recover."</span></label>
+        <label class="zing"><input type="checkbox"><span>"A wizard is never late, nor is he early. He arrives precisely when he means to. Look at all you little Gandalfs. Staff down, cloak off. You're among your own kind now."</span></label>
       </div>
 
 
-      <span class="point">Five minutes late · on spirit time</span>
+      <span class="point">Late · on Costa Rica time</span>
       <div class="zings">
-        <label class="zing"><input type="checkbox"><span>"And here come the fashionably late. Come in, come in. The light waited for you. The light is very patient. I'm still working on it."</span></label>
-        <label class="zing"><input type="checkbox"><span>"Five minutes late is right on time in Costa Rica. Pura vida. Down here, you're basically early."</span></label>
-        <label class="zing"><input type="checkbox"><span>"If you're just sliding in, you missed nothing. Just me roasting the early people. They loved it. They brought apples."</span></label>
-        <label class="zing"><input type="checkbox"><span>"Late crew, you're on spirit time. Spirit time doesn't use clocks. Zoom does, but we don't tell Zoom."</span></label>
-        <label class="zing"><input type="checkbox"><span>"Ram Dass said we're all just walking each other home. Some of you stopped for a coffee on the way. Welcome home."</span></label>
+        <label class="zing"><input type="checkbox"><span>"And here come the fashionably late. Come in, come in. The light waited for you. The light is very patient. I'm still working on it. I'm in recovery, not sainthood."</span></label>
+        <label class="zing"><input type="checkbox"><span>"If you're just sliding in, you missed nothing. Just me roasting the early people. Two of them cried. One of them is still clenching. You'll get yours next time, and you'll deserve it."</span></label>
+        <label class="zing"><input type="checkbox"><span>"Late crew, you're on Costa Rica time. Down here five minutes late is early, and twenty minutes late means you love us. Pura vida. Mute that line and leave the guilt at the door. We're not that kind of church."</span></label>
       </div>
 
       <p class="cue">New faces in the room → the Wizard Intro · All regulars → skip it</p>
@@ -289,7 +292,7 @@ footer img{width:150px;opacity:.8;display:block;margin:0 auto .8rem}
 <!-- 2 · THE WIZARD INTRO (group) -->
 <section class="stage" id="wizard" data-title="Wizard Intro" data-phase="open" data-for="group">
   <div class="stage-head"><span class="num"><span></span></span><img src="./assets/horus-light.png" alt="">
-    <div class="stage-title"><h3>The Wizard Intro</h3><span class="meta">About 3 min · 2½ with the cuts out · v1.4, November 19</span></div>
+    <div class="stage-title"><h3>The Wizard Intro</h3><span class="meta">About 2 min · 1½ with the cuts out · v2, December 9</span></div>
     <button class="done-btn" type="button">Done</button></div>
   <div class="stage-body">
     <div class="wiz-tools"><button type="button" id="trim" aria-pressed="false">Hide cuts</button></div>
@@ -300,66 +303,50 @@ footer img{width:150px;opacity:.8;display:block;margin:0 auto .8rem}
       <p class="line">I'm a channel. Which is a polite way of saying I hear voices,</p>
       <p class="punch">and instead of getting that looked at, I made it my job.</p></div>
 
-    <div class="move"><div class="move-head"><img src="./assets/ibis-light.png" alt=""><span>The Rerun</span></div>
-      <p class="line">For those of you who have sat with me before, think of this as the director's cut.</p>
-      <p class="punch">Same plot, more swearing.</p>
-      <div class="cut">
-        <p class="punch">Feel free to mouth along.</p>
-        <p class="line">Every wizard has an origin story.</p>
-        <p class="punch">Mine is not "found an ancient book in the attic."</p>
-      </div></div>
+    <div class="move"><div class="move-head"><img src="./assets/ibis-light.png" alt=""><span>The Wizard</span></div>
+      <p class="line">Every wizard has an origin story.</p>
+      <p class="punch">Mine is not "found an ancient book in the attic." Mine is "found out what happens when you lie to your wife."</p></div>
 
     <div class="move"><div class="move-head"><img src="./assets/arm-light.png" alt=""><span>The Pitch</span></div>
-      <p class="line">For fifteen years I was in corporate sales, and I was very good at it. Seven figures. The house. The title. I could sell anybody anything.</p>
+      <p class="line">For fifteen years I was in corporate sales, and I was very good at it. Seven figures. The house. The title.</p>
       <p class="punch">Turns out my best product was a version of me that didn't exist, and my wife was my biggest customer.</p>
       <div class="beat"><span>beat</span></div>
       <p class="breath">I was unfaithful. I was lying.</p>
-      <p class="line">And my life looked incredible from the outside,</p>
-      <p class="punch">which is a fantastic place to stand when you're avoiding the inside.</p></div>
-
-    <div class="move"><div class="move-head"><img src="./assets/water-light.png" alt=""><span>The Telling</span></div>
       <p class="breath">December 2020, I told Pixie everything. Not to be forgiven. To be free.</p>
       <div class="beat"><span>beat</span></div>
-      <p class="punch">Zero stars as a date night. Five stars as a life, and, as it turned out, for the future of our relationship.</p></div>
-
-    <div class="move"><div class="move-head"><img src="./assets/horus-light.png" alt=""><span>The Pop</span></div>
-      <p class="line">Two years later, almost to the day. Minding my own business, navigating an open relationship while trying to repair the relationship with my wife,</p>
-      <p class="line">and my crown goes <em>pop</em>, like a champagne cork, and a group of very polite voices introduce themselves as my guides. And they say,</p>
-      <p class="breath">"You can hear us. We've been waiting."</p>
-      <div class="beat"><span>beat</span></div>
-      <p class="punch">Waiting! My whole life! Not one text!</p></div>
-
-    <div class="move"><div class="move-head"><img src="./assets/crescent-light.png" alt=""><span>The Open Gate</span></div>
-      <p class="line">Now, a wise man receives a gift like that with humility.</p>
-      <p class="punch">I received it like a golden retriever who found the gate open.</p>
-      <p class="line">I loved it up there. Third eye wide open, reading everybody's mind, including my wife's.</p>
-      <div class="cut"><p class="punch">Gentlemen: not the superpower you think it is.</p></div></div>
+      <p class="punch">Zero stars for a date night. Five stars for our future relationship.</p></div>
 
     <div class="move"><div class="move-head"><img src="./assets/scarab-light.png" alt=""><span>The Fall</span></div>
       <p class="line">And I had no roots.</p>
       <p class="punch">I was a tree with a gorgeous canopy and the root system of a potted fern.</p>
       <p class="line">So in April 2023, the tree of Christopher Hager went down. I overdosed. Injectable ketamine.</p>
       <p class="line">For those taking notes, that's a horse tranquilizer.</p>
-      <p class="punch">I didn't just get high. I got <em>equine</em>.</p></div>
-
-    <div class="move"><div class="move-head"><img src="./assets/sun-light.png" alt=""><span>The Meeting</span></div>
+      <p class="punch">I didn't just get high. I got <em>equine</em>.</p>
       <p class="breath">And I met God.</p>
       <div class="beat"><span>beat</span></div>
       <p class="punch">Who was, for the record, way less mad at me than my wife was.</p>
-      <p class="punch">Turns out watching your husband turn purple, choke, and go into convulsions isn't necessarily something that makes you prime husband and father material.</p></div>
+      <div class="cut"><p class="punch">Turns out watching your husband turn purple, choke, and go into convulsions isn't necessarily something that makes you prime husband and father material.</p></div></div>
 
     <div class="move"><div class="move-head"><img src="./assets/braid-light.png" alt=""><span>The Return</span></div>
       <p class="breath">My boys came to me as their older selves and asked me to come back. So I did.</p>
-      <p class="line">Days later I checked myself into rehab, and two weeks in I'm sitting in group while they teach us: get in your body, get outside, breathe, feet on the earth.</p>
-      <p class="line">And I'm thinking... <em>I teach this.</em></p>
-      <div class="beat"><span>beat</span></div>
+      <p class="line">Two weeks into rehab they're teaching us: get in your body, get outside, breathe. And I'm thinking... <em>I teach this.</em></p>
       <p class="punch">I had the whole toolkit. I just kept it in the garage, like a Peloton after a failed New Year's resolution.</p></div>
 
+    <div class="move"><div class="move-head"><img src="./assets/crescent-light.png" alt=""><span>The Foibles</span></div>
+      <p class="line">And because God apparently wasn't done with me, I walked away from the seven-figure business.</p>
+      <p class="line">Then they asked me to come back. And I said no, so I could stay barefoot in the jungle.</p>
+      <p class="punch">Somewhere in corporate America, a sales manager still says my name the way people say "the Titanic."</p>
+      <p class="line">Fortunately for me, my wife likes Target more than Prada.</p>
+      <p class="punch">That woman forgave an affair and an overdose. I was not about to test her on a handbag.</p>
+      <p class="line">For the record, the overdose was not my first rodeo with medicine. Nearly five hundred toad ceremonies in three years.</p>
+      <p class="punch">That's not a spiritual path. That's a loyalty program.</p>
+      <p class="line">I'll tell a room full of strangers I overdosed on a horse tranquilizer. But ask me to send one email that says "book a session"?</p>
+      <p class="punch">Full-body sweat. I'd rather tell you about the affair again.</p>
+      <p class="line">I can channel archangels on command. A fifteen-minute admin email takes me an hour to recover from.</p>
+      <p class="punch">Archangels, no problem. Invoices, I need to lie down.</p></div>
+
     <div class="move"><div class="move-head"><img src="./assets/ankh-light.png" alt=""><span>The Roots</span></div>
-      <p class="line">So now I'm up at 5:30, praying barefoot in the backyard, facing east. Ass in the grass, feet in the dirt.</p>
-      <p class="line">Every morning we do a seahorse mating dance for each other in the bathroom mirror while standing on one foot.</p>
-      <p class="punch">We call it the flamingo stance toothbrush dance. Look it up.</p>
-      <p class="line">And I drink tea.</p>
+      <p class="line">So now I'm up at 5:30, praying barefoot in the backyard, facing east. Ass in the grass, feet in the dirt. And I drink tea.</p>
       <p class="punch">Like a wizard.</p></div>
 
     <div class="move turn"><div class="move-head"><img src="./assets/horus-light.png" alt=""><span>The Turn</span></div>
@@ -713,7 +700,7 @@ Every prayer: https://www.cahager.com/prayers
 
 <footer>
   <img src="./assets/logo-inline-light.png" alt="Christopher Hager">
-  The Portal, Open to Close · a walkthrough · v1.3 · November 19, 2026
+  The Portal, Open to Close · a walkthrough · v1.4 · December 9, 2026
 </footer>
 
 <script>
@@ -764,7 +751,27 @@ Every prayer: https://www.cahager.com/prayers
       html+='<li class="'+(s.classList.contains('done')?'done':'')+'"><a href="#'+s.id+'"><b>'+s.querySelector('.num span').textContent+'</b>'+((mode==='one'&&s.dataset.titleOne)||s.dataset.title)+'</a></li>';
     });
     ol.innerHTML=html;
+    here='';markHere();
   }
+
+  /* pinned header: anchors land below it, and the chip for the step on screen lights up */
+  var top=document.querySelector('.top'),here='';
+  function pad(){root.style.scrollPaddingTop=(top.offsetHeight+8)+'px'}
+  function markHere(){
+    var line=top.offsetHeight+24,cur=null;
+    stages.forEach(function(s){if(visible(s)&&s.getBoundingClientRect().top<=line)cur=s});
+    if(!cur){cur=stages.filter(visible)[0]}
+    var id=cur?cur.id:'';if(id===here)return;here=id;
+    var ol=document.getElementById('map');
+    [].forEach.call(ol.querySelectorAll('li'),function(li){
+      var a=li.querySelector('a'),on=!!a&&a.getAttribute('href')==='#'+id;li.classList.toggle('here',on);
+      if(on){var l=li.offsetLeft-ol.offsetLeft,r=l+li.offsetWidth;
+        if(l<ol.scrollLeft||r>ol.scrollLeft+ol.clientWidth)ol.scrollTo({left:Math.max(0,l-ol.clientWidth/2+li.offsetWidth/2),behavior:'smooth'})}
+    });
+  }
+  var ticking=false;
+  window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(function(){ticking=false;markHere()})}},{passive:true});
+  window.addEventListener('resize',function(){pad();markHere()});
   function setMode(m){
     mode=m;set(K.mode,m);
     body.classList.toggle('mode-group',m==='group');body.classList.toggle('mode-one',m==='one');
@@ -777,6 +784,8 @@ Every prayer: https://www.cahager.com/prayers
     if(s){s.classList.remove('collapsed');opened[s.id]=true;save()}
   });
   setMode(mode);
+  pad();
+  if(window.ResizeObserver){new ResizeObserver(function(){pad()}).observe(top)}
 
   /* new call: unfold everything, clear every tick */
   document.getElementById('reset').onclick=function(){
